@@ -1,0 +1,75 @@
+{
+  "manifest_version": 3,
+  "name": "Muse Review",
+  "short_name": "Muse Review",
+  "version": "1.0.0",
+  "description": "Auto-approves whitelisted GitHub requests on muse.ai, clicks Review, and keeps an exportable audit log.",
+  "minimum_chrome_version": "116",
+
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAro6+kwy+7nsHytx+L/TdY3NeQ+Lm5ImaeDyhsLPCX5N4dWIa2H7YjLSHvpx7VWuxaLbi0co1iHO6D7+D1HWdGCqX1jg6eBVVNkp3MY0KxxjD3MpG9TMba+VToG/mD8nu5FWz6CpXU+ba+BUuCLiNJljn8wuFKQfA2ZwMyG3ttYtrNifPGr2mvG85ZSTxafb81lQtGB9PpNqkWSaaRnTA9L69QvRcDCrGnbXTljxx6qE2Dskgoyihy+wzoEFarjjbwmCWBQsTToFn9LGFM09gi+CWA+DqL6gF8qeHkYOg3wF5a4VxoR08/oKzR+y2kpXT3TXWsz/18+oR7zig4RweQwIDAQAB",
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+
+  "action": {
+    "default_title": "Muse Review",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "options_ui": {
+    "page": "src/options/options.html",
+    "open_in_tab": true
+  },
+
+  "background": {
+    "service_worker": "src/background/service-worker.js"
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["https://muse.ai/*", "https://*.muse.ai/*"],
+      "js": [
+        "src/common/config.js",
+        "src/content/content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+
+  "permissions": [
+    "storage",
+    "alarms",
+    "scripting",
+    "activeTab",
+    "nativeMessaging"
+  ],
+
+  "host_permissions": [
+    "https://muse.ai/*",
+    "https://*.muse.ai/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+
+  "commands": {
+    "toggle-enabled": {
+      "suggested_key": { "default": "Alt+Shift+M" },
+      "description": "Pause / resume Muse Review"
+    }
+  },
+
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
