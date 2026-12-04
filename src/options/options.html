@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Muse Review — Settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <div class="hero-mark" aria-hidden="true"></div>
+        <div>
+          <h1>Muse Review</h1>
+          <p class="sub">
+            Watches <code>muse.ai</code>, clicks <b>Review</b> on queued tasks, and approves
+            <b>GitHub</b> requests only for repositories you allow. Version
+            <span id="version">—</span>
+          </p>
+        </div>
+        <div class="hero-toggle">
+          <label class="switch">
+            <input type="checkbox" id="enabled" />
+            <span class="track"><span class="thumb"></span></span>
+          </label>
+          <span id="enabledLabel">Enabled</span>
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button role="tab" class="tab active" data-tab="general">General</button>
+        <button role="tab" class="tab" data-tab="allowlist">Allow-list</button>
+        <button role="tab" class="tab" data-tab="log">Log</button>
+        <button role="tab" class="tab" data-tab="bridge">Local bridge</button>
+        <button role="tab" class="tab" data-tab="advanced">Advanced</button>
+      </nav>
+
+      <!-- ================= GENERAL ================= -->
+      <section class="panel active" data-panel="general">
+        <div class="card">
+          <h2>Behaviour</h2>
+
+          <label class="row">
+            <span class="row-text">
+              <b>Click “Review” automatically</b>
+              <em
+                >When the banner <code>a task needs review</code> appears above the message
+                box, click its Review button. This only opens the panel; it approves
+                nothing.</em
+              >
+            </span>
+            <span class="switch">
+              <input type="checkbox" id="autoReview" />
+              <span class="track"><span class="thumb"></span></span>
+            </span>
+          </label>
+
+          <label class="row">
+            <span class="row-text">
+              <b>Approve allow-listed GitHub requests</b>
+              <em
+                >Click <code>Allow</code> when the request targets a repository on the
+                allow-list. Everything else is left untouched for you to review by
+                hand.</em
+              >
+            </span>
+            <span class="switch">
+              <input type="checkbox" id="autoApprove" />
+              <span class="track"><span class="thumb"></span></span>
+            </span>
+          </label>
+
+          <label class="row">
+            <span class="row-text">
+              <b>Dry run</b>
+              <em
+                >Detect and log everything, but never click. Use this first on a new
+                machine or after muse.ai changes its UI.</em
+              >
+            </span>
+            <span class="switch">
+              <input type="checkbox" id="dryRun" />
+              <span class="track"><span class="thumb"></span></span>
+            </span>
+          </label>
+
+          <label class="row">
+            <span class="row-text">
+              <b>Show the on-page pill</b>
+              <em>A small status indicator in the bottom-right corner of muse.ai.</em>
+            </span>
+            <span class="switch">
+              <input type="checkbox" id="showOverlay" />
+              <span class="track"><span class="thumb"></span></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="card">
+          <h2>Safety limits</h2>
+
+          <div class="grid">
+            <label class="field">
+              <span>Max approvals per minute</span>
+              <input type="number" id="maxApprovalsPerMinute" min="1" max="120" />
+              <em>Hard stop if something starts looping.</em>
+            </label>
+
+            <label class="field">
+              <span>Same request cooldown (seconds)</span>
+              <input type="number" id="fingerprintCooldownSec" min="1" max="3600" />
+              <em>An identical request is never approved twice inside this window.</em>
+            </label>
+
+            <label class="field">
+              <span>Review button cooldown (seconds)</span>
+              <input type="number" id="reviewClickCooldownSec" min="1" max="600" />
+              <em>Prevents hammering Review while the panel is opening.</em>
+            </label>
+
+            <label class="field">
+              <span>Service filter</span>
+              <input type="text" id="allowOnlyService" spellcheck="false" />
+              <em>Only prompts naming this service are ever approved. Blank disables it.</em>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Live status</h2>
+          <div id="liveStatus" class="live">Open a muse.ai tab to see live state.</div>
+        </div>
+      </section>
+
+      <!-- ================= ALLOW-LIST ================= -->
+      <section class="panel" data-panel="allowlist">
+        <div class="card">
+          <h2>Allowed repositories</h2>
+          <p class="lead">
+            One entry per line. A bare name such as <code>raw-sam-memory</code> matches that
+            repository under any owner. Use <code>owner/repo</code> to pin the owner, and
+            <code>*</code> for wildcards. Matching is case-insensitive.
+          </p>
+
+          <textarea id="whitelist" rows="10" spellcheck="false" placeholder="raw-sam-memory&#10;saeidsm/raw-sam-memory&#10;shahrzad-*"></textarea>
+
+          <div class="actions">
+            <button class="btn" id="saveWhitelist">Save allow-list</button>
+            <span class="save-note" id="whitelistNote"></span>
+          </div>
+
+          <div class="preview">
+            <span>Parsed entries:</span>
+            <div class="chips" id="whitelistPreview"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Parser playground</h2>
+          <p class="lead">
+            Paste the text of a review card (or anything you like) to see exactly what the
+            extension would read from it and whether it would click Allow. This runs the
+            same code the content script uses, so a green result here means a green result
+            on the page.
+          </p>
+
+          <textarea id="sample" rows="12" spellcheck="false"></textarea>
+
+          <div class="actions">
+            <button class="btn" id="runSample">Parse</button>
+            <button class="ghost" id="fillSample">Load example</button>
+          </div>
+
+          <div class="result" id="sampleResult"></div>
+        </div>
+      </section>
+
+      <!-- ================= LOG ================= -->
+      <section class="panel" data-panel="log">
+        <div class="card">
+          <h2>Audit log</h2>
+          <div class="actions spread">
+            <div class="filters">
+              <input type="search" id="logSearch" placeholder="Filter by repository, task, reason…" />
+              <select id="logFilter">
+                <option value="all">All events</option>
+                <option value="approved">Approved only</option>
+                <option value="skipped">Skipped only</option>
+                <option value="dry_run">Dry run only</option>
+                <option value="error">Errors only</option>
+              </select>
+            </div>
+            <div class="filters">
+              <button class="ghost" id="refreshLog">Refresh</button>
+              <button class="btn" id="exportTxt">Export .txt</button>
+              <button class="btn" id="exportJson">Export .json</button>
+              <button class="danger" id="clearLog">Clear</button>
+            </div>
+          </div>
+
+          <div class="log-meta" id="logMeta">—</div>
+          <div class="log" id="logView"></div>
+        </div>
+      </section>
+
+      <!-- ================= BRIDGE ================= -->
+      <section class="panel" data-panel="bridge">
+        <div class="card">
+          <h2>Local bridge</h2>
+          <p class="lead">
+            Lets other agents and scripts hand work to this browser session: open a review,
+            approve or deny a repository, send a message to Muse, or read the current pending
+            queue. The bridge runs on <code>127.0.0.1</code> only — nothing is exposed to the
+            internet.
+          </p>
+
+          <div class="ctl">
+            <div class="ctl-state">
+              <span class="dot" id="bridgeDot"></span>
+              <div class="ctl-text">
+                <b id="bridgeStateText">Checking…</b>
+                <em id="bridgeStateSub"></em>
+              </div>
+            </div>
+            <div class="ctl-actions">
+              <button class="btn" id="bridgeStart">Start</button>
+              <button class="ghost" id="bridgeStop">Stop</button>
+              <button class="ghost" id="bridgeRefresh" title="Re-check status">Refresh</button>
+            </div>
+          </div>
+
+          <div class="notice" id="bridgeHelp" hidden></div>
+
+          <label class="row">
+            <span class="row-text">
+              <b>Keep the extension connected</b>
+              <em>Poll the bridge for commands. Turned on automatically when you press Start.</em>
+            </span>
+            <span class="switch">
+              <input type="checkbox" id="bridgeEnabled" />
+              <span class="track"><span class="thumb"></span></span>
+            </span>
+          </label>
+
+          <div class="grid">
+            <label class="field">
+              <span>Bridge URL</span>
+              <input type="text" id="bridgeUrl" spellcheck="false" placeholder="http://127.0.0.1:8787" />
+            </label>
+            <label class="field">
+              <span>Shared token</span>
+              <input type="text" id="bridgeToken" spellcheck="false" placeholder="filled in automatically" />
+            </label>
+            <label class="field">
+              <span>Poll interval (seconds)</span>
+              <input type="number" id="bridgePollSeconds" min="30" max="3600" />
+            </label>
+          </div>
+
+          <div class="actions">
+            <button class="btn" id="saveBridge">Save</button>
+            <button class="ghost" id="testBridge">Test connection</button>
+            <span class="save-note" id="bridgeNote"></span>
+          </div>
+
+          <p class="lead repo-line">
+            Setup, MCP wiring and the full command reference live in the project repository:
+            <a href="https://github.com/saeidsm/muse-auto-approve-bridge" target="_blank" rel="noopener"
+              >github.com/saeidsm/muse-auto-approve-bridge</a
+            >
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>What a bridge client can ask for</h2>
+          <table class="api">
+            <thead>
+              <tr><th>Command</th><th>Parameters</th><th>What it does</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>get_state</code></td><td>—</td><td>Current pending reviews and page state</td></tr>
+              <tr><td><code>open_review</code></td><td>—</td><td>Clicks the Review button of the banner</td></tr>
+              <tr><td><code>approve</code></td><td><code>repo?</code></td><td>Clicks Allow on the matching card</td></tr>
+              <tr><td><code>approve_next</code></td><td>—</td><td>Approves the next allow-listed card</td></tr>
+              <tr><td><code>deny</code></td><td><code>repo?</code></td><td>Clicks Deny on the matching card</td></tr>
+              <tr><td><code>send_message</code></td><td><code>text</code></td><td>Types into the Muse composer and sends</td></tr>
+              <tr><td><code>get_transcript</code></td><td><code>limit?</code></td><td>Best-effort scrape of the conversation</td></tr>
+              <tr><td><code>set_enabled</code></td><td><code>value</code></td><td>Pauses or resumes the extension</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= ADVANCED ================= -->
+      <section class="panel" data-panel="advanced">
+        <div class="card">
+          <h2>Detection patterns</h2>
+          <p class="lead">
+            These are the only place-specific assumptions in the extension. If muse.ai
+            renames something, adjust here rather than editing code.
+          </p>
+
+          <div class="grid">
+            <label class="field wide">
+              <span>Banner text (regular expression)</span>
+              <input type="text" id="reviewBannerRegex" spellcheck="false" />
+            </label>
+            <label class="field">
+              <span>Review button label</span>
+              <input type="text" id="reviewButtonText" spellcheck="false" />
+            </label>
+            <label class="field">
+              <span>Allow button label</span>
+              <input type="text" id="allowButtonText" spellcheck="false" />
+            </label>
+            <label class="field">
+              <span>Deny button label</span>
+              <input type="text" id="denyButtonText" spellcheck="false" />
+            </label>
+            <label class="field wide">
+              <span>Permission prompt (regular expression, 2 groups: service, task)</span>
+              <input type="text" id="promptRegex" spellcheck="false" />
+            </label>
+          </div>
+
+          <div class="actions">
+            <button class="btn" id="saveAdvanced">Save</button>
+            <button class="ghost" id="resetAdvanced">Reset to defaults</button>
+            <span class="save-note" id="advancedNote"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Timing</h2>
+          <div class="grid">
+            <label class="field">
+              <span>Fallback sweep interval (ms)</span>
+              <input type="number" id="pollIntervalMs" min="1000" max="600000" step="500" />
+              <em>A MutationObserver does the real work; this is only a safety net.</em>
+            </label>
+            <label class="field">
+              <span>Mutation debounce (ms)</span>
+              <input type="number" id="mutationDebounceMs" min="100" max="10000" step="50" />
+            </label>
+            <label class="field">
+              <span>Log size limit (entries)</span>
+              <input type="number" id="logLimit" min="100" max="100000" step="100" />
+            </label>
+          </div>
+          <label class="row">
+            <span class="row-text">
+              <b>Debug logging to the console</b>
+              <em>Prints every decision in the muse.ai DevTools console.</em>
+            </span>
+            <span class="switch">
+              <input type="checkbox" id="debug" />
+              <span class="track"><span class="thumb"></span></span>
+            </span>
+          </label>
+          <div class="actions">
+            <button class="btn" id="saveTiming">Save</button>
+            <span class="save-note" id="timingNote"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Capture the real markup</h2>
+          <p class="lead">
+            If detection ever misses a card, open muse.ai with the card on screen and click
+            below. The extension copies the card's HTML to your clipboard so the patterns
+            above can be tightened precisely instead of by guesswork.
+          </p>
+          <div class="actions">
+            <button class="ghost" id="capturePanel">Capture open review card</button>
+            <span class="save-note" id="captureNote"></span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <span>Muse Review <span id="footVersion"></span></span>
+        <span class="foot-links">
+          <span>All data stays on this device.</span>
+        </span>
+      </footer>
+    </div>
+
+    <script src="../common/config.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

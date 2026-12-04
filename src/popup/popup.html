@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Muse Review</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <span class="name">Muse Review</span>
+      </div>
+      <label class="switch" title="Pause or resume">
+        <input type="checkbox" id="enabled" />
+        <span class="track"><span class="thumb"></span></span>
+      </label>
+    </header>
+
+    <section class="status" id="status">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Checking…</span>
+      <span class="spacer"></span>
+      <span class="pill" id="modePill" hidden>dry run</span>
+    </section>
+
+    <section class="block" id="pendingBlock" hidden>
+      <h2>Waiting for review <span class="count" id="pendingCount"></span></h2>
+      <ul class="pending" id="pendingList"></ul>
+    </section>
+
+    <section class="block">
+      <h2>Allowed repositories</h2>
+      <div class="chips" id="chips"></div>
+      <form class="adder" id="addForm">
+        <input
+          id="addInput"
+          type="text"
+          placeholder="owner/repo or repo"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button type="submit" id="addBtn">Add</button>
+      </form>
+      <p class="hint" id="whitelistHint">An entry without “/” matches that repo name under any owner.</p>
+    </section>
+
+    <section class="block">
+      <h2>Local bridge</h2>
+      <div class="bridge">
+        <span class="dot" id="bridgeDot"></span>
+        <span class="bridge-text" id="bridgeText">Checking…</span>
+        <button class="mini" id="bridgeToggle">Start</button>
+      </div>
+      <p class="hint" id="bridgeHint">
+        Lets Claude Desktop and other agents hand work to this tab.
+      </p>
+    </section>
+
+    <section class="block">
+      <h2>Recent activity</h2>
+      <ul class="feed" id="feed">
+        <li class="empty">Nothing yet.</li>
+      </ul>
+    </section>
+
+    <footer class="bar foot">
+      <button class="ghost" id="openOptions">Settings</button>
+      <button class="ghost" id="exportBtn">Export log</button>
+      <button class="ghost" id="openMuse">Open muse.ai</button>
+    </footer>
+
+    <div class="repo-foot">
+      <a href="https://github.com/saeidsm/muse-auto-approve-bridge" target="_blank" rel="noopener"
+        >Documentation &amp; source ↗</a
+      >
+    </div>
+
+    <script src="../common/config.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
