@@ -8,6 +8,8 @@
 
 **مخزن و مستندات کامل:** <https://github.com/saeidsm/muse-auto-approve-bridge>
 
+**انتشار در Chrome Web Store:** راهنمای گام‌به‌گام در [`store/SUBMIT.md`](store/SUBMIT.md).
+
 </div>
 
 <div dir="rtl" align="right">
@@ -142,6 +144,12 @@ python3 native/install_native.py
 ```
 
 بعد افزونه را از `chrome://extensions` یک بار reload کن.
+
+اگر بعداً در Chrome Web Store منتشر کردی، ممکن است استور شناسهٔ دیگری به افزونه بدهد. نصب‌کننده را با آن شناسه دوباره اجرا کن تا هر دو کار کنند:
+
+```bash
+python native/install_native.py --extension-id <published-id>
+```
 
 **گام ۲ — از داخل خود افزونه روشنش کن:** آیکون افزونه در نوار ابزار را بزن و **Start** را فشار بده — یا Settings → Local bridge → **Start**. نقطهٔ وضعیت سبز می‌شود و URL و توکن خودشان پر می‌شوند. سرور detached اجرا می‌شود، پس با بستن کروم هم خاموش نمی‌شود. برای خاموش کردن **Stop** را بزن.
 

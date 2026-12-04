@@ -106,17 +106,47 @@ def write_launcher(python_exe: str) -> Path:
     return launcher
 
 
-def write_host_manifest(launcher: Path, extension_id: str) -> Path:
+def write_host_manifest(launcher: Path, extension_ids: list[str]) -> Path:
     manifest = {
         "name": HOST_NAME,
         "description": "Muse Review local bridge control",
         "path": str(launcher.resolve()),
         "type": "stdio",
-        "allowed_origins": [f"chrome-extension://{extension_id}/"],
+        "allowed_origins": [f"chrome-extension://{eid}/" for eid in extension_ids],
     }
     out = HERE / "host_manifest.json"
     out.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return out
+
+
+def parse_extension_ids(raw: str | None) -> list[str]:
+    """Accept one ID or a comma/space separated list.
+
+    Two IDs are normal: the unpacked development build (derived from the
+    manifest `key`) and the published Web Store build, which Google assigns.
+    Both must be listed in allowed_origins or the store version cannot reach
+    the host.
+    """
+    ids: list[str] = []
+
+    derived = None
+    try:
+        derived = extension_id_from_manifest()
+    except SystemExit:
+        derived = None
+    if derived:
+        ids.append(derived)
+
+    if raw:
+        for part in raw.replace(",", " ").split():
+            eid = part.strip().lower()
+            if len(eid) == 32 and all("a" <= c <= "p" for c in eid):
+                if eid not in ids:
+                    ids.append(eid)
+            else:
+                print(f"  ignored invalid extension id: {part}")
+
+    return ids
 
 
 def install_windows(host_manifest: Path) -> list[str]:
@@ -194,7 +224,7 @@ def uninstall_posix() -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Install the Muse Review Native Messaging host")
     parser.add_argument("--uninstall", action="store_true")
-    parser.add_argument("--extension-id", help="override the ID derived from manifest.json")
+    parser.add_argument("--extension-id", help="extra extension ID(s), comma separated (e.g. the published Web Store ID)")
     args = parser.parse_args(argv)
 
     if args.uninstall:
@@ -207,14 +237,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     try:
-        extension_id = args.extension_id or extension_id_from_manifest()
+        extension_ids = parse_extension_ids(args.extension_id)
     except SystemExit as exc:
         print(exc)
         return 2
 
+    if not extension_ids:
+        print("Could not determine an extension ID. Add a `key` to manifest.json or pass --extension-id.")
+        return 2
+
     print("Muse Review — Native Messaging setup")
     print(f"  extension root : {ROOT}")
-    print(f"  extension id   : {extension_id}")
+    for eid in extension_ids:
+        print(f"  extension id   : {eid}")
 
     python_exe = find_python()
     print(f"  python         : {python_exe}")
@@ -222,7 +257,7 @@ def main(argv: list[str] | None = None) -> int:
     launcher = write_launcher(python_exe)
     print(f"  launcher       : {launcher}")
 
-    host_manifest = write_host_manifest(launcher, extension_id)
+    host_manifest = write_host_manifest(launcher, extension_ids)
     print(f"  host manifest  : {host_manifest}")
 
     registered = install_windows(host_manifest) if os.name == "nt" else install_posix(host_manifest)

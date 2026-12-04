@@ -15,6 +15,8 @@ exportable audit log.
 
 **Source and full documentation:** <https://github.com/saeidsm/muse-auto-approve-bridge>
 
+**Publishing to the Chrome Web Store:** see [`store/SUBMIT.md`](store/SUBMIT.md).
+
 ---
 
 ## Why it is safe
@@ -136,6 +138,13 @@ python3 native/install_native.py
 ```
 
 Then reload the extension at `chrome://extensions`.
+
+If you later publish to the Chrome Web Store, the store may assign a different
+extension ID. Re-run the installer with that ID so both work:
+
+```bash
+python native/install_native.py --extension-id <published-id>
+```
 
 ### 2. Start it from the extension
 
