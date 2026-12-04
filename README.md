@@ -139,11 +139,14 @@ python3 native/install_native.py
 
 Then reload the extension at `chrome://extensions`.
 
-If you later publish to the Chrome Web Store, the store may assign a different
-extension ID. Re-run the installer with that ID so both work:
+The manifest has no `key`, because the Web Store assigns one and a mismatched
+key makes uploads fail. That means the extension ID is not derivable from the
+source: take it from `chrome://extensions` and pass it explicitly.
+
+Published builds have their own ID, so register both:
 
 ```bash
-python native/install_native.py --extension-id <published-id>
+python native/install_native.py --extension-id <store-id>,<unpacked-id>
 ```
 
 ### 2. Start it from the extension

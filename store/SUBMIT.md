@@ -198,18 +198,19 @@ and complete — reply with it first. If that still fails, see “Fallback” be
 
 1. The listing goes live at
    `https://chromewebstore.google.com/detail/<your-id>`.
-2. **Copy the extension ID** from the dashboard. It may differ from the local
-   development ID `cpepppakdakmdlajgmbajeohoedjiobn`.
-3. If it differs, re-register the Native Messaging host so the store build can
-   also start the bridge:
+2. **Copy the extension ID** from the dashboard. For this item it is
+   `dmodcjkgdkajnoacnakkdjkejdeegohp`. It differs from your unpacked copy, which
+   gets an ID derived from its folder path.
+3. Register the Native Messaging host for both IDs so the bridge can be started
+   from either build:
 
    ```bash
-   python native/install_native.py --extension-id <published-id>
+   python native/install_native.py --extension-id dmodcjkgdkajnoacnakkdjkejdeegohp,<unpacked-id>
    ```
 
-   This keeps both IDs in `allowed_origins`. Without it the bridge works in your
-   unpacked copy but not in the published one — a confusing failure worth
-   avoiding.
+   Get `<unpacked-id>` from `chrome://extensions` on the Muse Review card. Both
+   end up in `allowed_origins`. Without this the bridge works in your unpacked
+   copy but not in the published one — a confusing failure worth avoiding.
 4. Add the store link to the top of `README.md`.
 
 ---

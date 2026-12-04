@@ -10,8 +10,11 @@ page can start and stop the bridge with a button, no terminal needed.
 
 What it does:
 
-  1. Reads `key` from manifest.json and derives the extension ID, so the host
-     is registered for exactly one extension and nothing else.
+  1. Works out the extension ID. A Web Store build has no `key` in its manifest
+     — the store assigns one, and including a key makes uploads fail with
+     "key field value in the manifest doesn't match the current item" — so pass
+     `--extension-id` with the ID from chrome://extensions. Multiple IDs are
+     accepted, comma separated.
   2. Writes a launcher next to this file that runs muse_host.py with the
      Python interpreter you used to run this script.
   3. Writes the host manifest (name, path, allowed_origins).
@@ -64,10 +67,10 @@ def extension_id_from_manifest() -> str:
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     key = manifest.get("key")
     if not key:
-        raise SystemExit(
-            "manifest.json has no `key` field, so the extension ID is not stable.\n"
-            "Add the key, or pass --extension-id explicitly."
-        )
+        # Normal for a Web Store build: the store assigns the key, and putting
+        # one in the manifest makes uploads fail with "key field value in the
+        # manifest doesn't match the current item". The ID must be supplied.
+        return None
     der = base64.b64decode(key)
     digest = hashlib.sha256(der).hexdigest()[:32]
     return "".join(chr(ord("a") + int(c, 16)) for c in digest)
@@ -129,11 +132,7 @@ def parse_extension_ids(raw: str | None) -> list[str]:
     """
     ids: list[str] = []
 
-    derived = None
-    try:
-        derived = extension_id_from_manifest()
-    except SystemExit:
-        derived = None
+    derived = extension_id_from_manifest()
     if derived:
         ids.append(derived)
 
@@ -243,7 +242,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     if not extension_ids:
-        print("Could not determine an extension ID. Add a `key` to manifest.json or pass --extension-id.")
+        print(
+            "No extension ID could be determined.\n"
+            "\n"
+            "A Web Store build has no `key` in its manifest (the store supplies one),\n"
+            "so the ID has to be given explicitly. Find it at chrome://extensions\n"
+            "on the Muse Review card, then run:\n"
+            "\n"
+            "    python native/install_native.py --extension-id <id>[,<second-id>]\n"
+        )
         return 2
 
     print("Muse Review — Native Messaging setup")

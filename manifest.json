@@ -6,8 +6,6 @@
   "description": "Auto-approves whitelisted GitHub requests on muse.ai, clicks Review, and keeps an exportable audit log.",
   "minimum_chrome_version": "116",
 
-  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAro6+kwy+7nsHytx+L/TdY3NeQ+Lm5ImaeDyhsLPCX5N4dWIa2H7YjLSHvpx7VWuxaLbi0co1iHO6D7+D1HWdGCqX1jg6eBVVNkp3MY0KxxjD3MpG9TMba+VToG/mD8nu5FWz6CpXU+ba+BUuCLiNJljn8wuFKQfA2ZwMyG3ttYtrNifPGr2mvG85ZSTxafb81lQtGB9PpNqkWSaaRnTA9L69QvRcDCrGnbXTljxx6qE2Dskgoyihy+wzoEFarjjbwmCWBQsTToFn9LGFM09gi+CWA+DqL6gF8qeHkYOg3wF5a4VxoR08/oKzR+y2kpXT3TXWsz/18+oR7zig4RweQwIDAQAB",
-
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
