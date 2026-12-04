@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Muse Review",
   "short_name": "Muse Review",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Auto-approves whitelisted GitHub requests on muse.ai, clicks Review, and keeps an exportable audit log.",
   "minimum_chrome_version": "116",
 
@@ -50,16 +50,13 @@
   "permissions": [
     "storage",
     "alarms",
-    "scripting",
-    "activeTab",
     "nativeMessaging"
   ],
 
   "host_permissions": [
     "https://muse.ai/*",
     "https://*.muse.ai/*",
-    "http://127.0.0.1/*",
-    "http://localhost/*"
+    "http://127.0.0.1/*"
   ],
 
   "commands": {

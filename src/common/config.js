@@ -12,7 +12,7 @@
 var MR = (function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
 
   /* ------------------------------------------------------------------ *
    * Defaults
@@ -214,6 +214,18 @@ var MR = (function () {
     s.denyButtonText = String(s.denyButtonText || DEFAULTS.denyButtonText);
     s.promptRegex = String(s.promptRegex || DEFAULTS.promptRegex);
     s.bridgeUrl = String(s.bridgeUrl || DEFAULTS.bridgeUrl).replace(/\/+$/, '');
+
+    /*
+     * The manifest asks for `http://127.0.0.1/*` only — no `localhost`.
+     * Narrow permissions are a Web Store requirement, so a user who types
+     * "localhost" would get an opaque CORS failure instead of a connection.
+     * Rewrite it rather than letting that happen silently.
+     */
+    s.bridgeUrl = s.bridgeUrl.replace(
+      /^(https?:\/\/)localhost(?=[:\/]|$)/i,
+      '$1127.0.0.1'
+    );
+
     s.bridgeToken = String(s.bridgeToken || '');
 
     return s;

@@ -214,12 +214,11 @@ Authorization: Bearer <token>
 | --- | --- |
 | `storage` | تنظیمات و لاگ. |
 | `alarms` | پول کردن پل محلی وقتی service worker خواب است. |
-| `scripting`, `activeTab` | گرفتن مارک‌آپ کارت برای عیب‌یابی، از صفحهٔ تنظیمات. |
-| `host_permissions: muse.ai` | افزونه فقط همان‌جا اجرا می‌شود. |
-| `host_permissions: 127.0.0.1` | پل محلی اختیاری. تا روشنش نکنی استفاده نمی‌شود. |
 | `nativeMessaging` | اجازهٔ روشن/خاموش کردن پل از خود صفحهٔ تنظیمات. هاست فقط برای همین شناسهٔ افزونه ثبت می‌شود. |
+| `host_permissions: muse.ai` | افزونه فقط همان‌جا اجرا می‌شود. همین هم اجازه می‌دهد `chrome.tabs.query({url})` تب‌های muse.ai را پیدا کند، پس نیازی به دسترسی `tabs` نیست. |
+| `host_permissions: 127.0.0.1` | پل محلی اختیاری. تا روشنش نکنی استفاده نمی‌شود. |
 
-بدون `tabs`، بدون `webRequest`، بدون `cookies`، بدون `<all_urls>`.
+بدون `tabs`، بدون `webRequest`، بدون `cookies`، بدون `scripting`، بدون `activeTab`، بدون `localhost`، بدون `<all_urls>`. خواندن کارت با پیام به content scriptی انجام می‌شود که از قبل روی muse.ai در حال اجراست، نه با تزریق کد به صفحه.
 
 </div>
 

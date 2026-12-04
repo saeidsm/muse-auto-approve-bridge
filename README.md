@@ -212,12 +212,13 @@ you already put on the allow-list.
 | --- | --- |
 | `storage` | Settings and the audit log. |
 | `alarms` | Polling the local bridge while the service worker sleeps. |
-| `scripting`, `activeTab` | Capturing a card's markup for debugging, from the options page. |
-| `host_permissions: muse.ai` | The extension only runs there. |
-| `host_permissions: 127.0.0.1` | The optional local bridge. Unused unless you enable it. |
 | `nativeMessaging` | Lets the settings page start and stop the local bridge. The host is registered for this one extension ID only. |
+| `host_permissions: muse.ai` | The extension only runs there. It is also what lets `chrome.tabs.query({url})` find the user's muse.ai tabs, so no `tabs` permission is requested. |
+| `host_permissions: 127.0.0.1` | The optional local bridge. Unused unless you enable it. |
 
-No `tabs`, no `webRequest`, no `cookies`, no `<all_urls>`.
+No `tabs`, no `webRequest`, no `cookies`, no `scripting`, no `activeTab`,
+no `localhost`, no `<all_urls>`. Reading the review card is done by messaging the content script
+that is already running on muse.ai, never by injecting code into the page.
 
 ---
 

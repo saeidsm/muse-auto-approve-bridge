@@ -82,6 +82,8 @@ Muse Review has one purpose: to confirm the two specific prompts that muse.ai sh
 
 The console asks for a justification per permission. Use these verbatim.
 
+Permissions requested: `storage`, `alarms`, `nativeMessaging`, and host access to `muse.ai` plus `127.0.0.1`. Nothing else — no `tabs`, `scripting`, `activeTab`, `webRequest`, `cookies` or `<all_urls>`.
+
 **`storage`**
 > Stores the user's settings and the local audit log of decisions. Nothing is transmitted off the device.
 
@@ -91,14 +93,11 @@ The console asks for a justification per permission. Use these verbatim.
 **`nativeMessaging`**
 > Lets the settings page start and stop the optional local bridge with a button. A browser extension cannot open a listening socket, so a small helper is registered with Chrome once by the user (native/install_native.py). The helper is registered for this extension's ID only and does nothing unless the user presses Start.
 
-**`scripting` and `activeTab`**
-> Used only from the options page, when the user clicks "Capture open review card", to read the markup of the review card currently displayed on the active muse.ai tab. This exists so the user can repair detection without editing code.
-
 **Host permission `https://muse.ai/*` and `https://*.muse.ai/*`**
 > The extension's entire function is to detect and confirm prompts on muse.ai. Its content script runs nowhere else.
 
-**Host permission `http://127.0.0.1/*` and `http://localhost/*`**
-> Supports the optional local bridge: a server the user starts on their own machine. The extension only ever connects to loopback. Disabled by default; no request is made unless the user turns the bridge on and supplies its token.
+**Host permission `http://127.0.0.1/*`**
+> Supports the optional local bridge: a server the user starts on their own machine. The extension only ever connects to loopback, and only to `127.0.0.1`. Disabled by default; no request is made unless the user turns the bridge on and supplies its token.
 
 **Remote code**
 > None. The extension loads no remote scripts, no eval, and no third-party libraries. `content_security_policy.extension_pages` is locked to `script-src 'self'`.

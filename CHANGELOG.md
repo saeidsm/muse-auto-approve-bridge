@@ -4,6 +4,19 @@ All notable changes to Muse Review are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [SemVer](https://semver.org/).
 
+## [1.0.1] — 2026-12-04
+
+### Changed
+
+- Removed the `scripting` permission. Nothing in the extension injects code:
+  the review card is read by messaging the content script that already runs on
+  muse.ai. Submitted for Web Store review under violation reference
+  "Purple Potassium" (excessive permissions).
+- Removed `activeTab`. It was never granted or relied on; `chrome.tabs.query`
+  with a URL filter is satisfied by the existing `muse.ai` host permission.
+- Removed the unused `http://localhost/*` host permission. The local bridge only
+  ever talks to `127.0.0.1`.
+
 ## [1.0.0] — 2026-12-04
 
 First release.
